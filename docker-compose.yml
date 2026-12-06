@@ -203,7 +203,7 @@ services:
     # healthcheck, so we don't double-proxy here. Probes the
     # internal port (8080), not the external mapping.
     healthcheck:
-      test: ['CMD-SHELL', 'wget -q --spider http://localhost:8080/ || exit 1']
+      test: ['CMD-SHELL', 'wget -q --spider http://127.0.0.1:8080/ || exit 1']
       interval: 30s
       timeout: 5s
       retries: 3
