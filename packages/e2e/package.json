@@ -15,7 +15,7 @@
     "@nodea/shared": "workspace:*",
     "@serenity-kit/opaque": "1.1.0",
     "otplib": "13.6.0",
-    "postgres": "3.4.9"
+    "postgres": "4.2.0"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
