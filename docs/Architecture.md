@@ -422,7 +422,7 @@ end Playwright smoke + TOTP scenarios live in `packages/e2e/`.
 
 ### Stack
 
-- **React 19** + **Vite 6** + **Tailwind 4** (via
+- **React 19** + **Vite 8** + **Tailwind 4** (via
   `@tailwindcss/vite`).
 - **TypeScript strict**, `allowJs: false`,
   `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`. The
