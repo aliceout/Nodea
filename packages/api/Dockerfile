@@ -9,11 +9,11 @@ FROM node:24-alpine
 
 WORKDIR /app
 
-# We run on pnpm via corepack — npm is never invoked at runtime.
-# Stripping the bundled npm out of the image removes its own
-# vendored dep tree (where Trivy keeps flagging things like
-# picomatch CVE-2026-33671 we can't override) and reduces the
-# image's attack surface by a small but free margin.
+# pnpm (via corepack) installs the workspace at build time; neither npm
+# nor pnpm runs at runtime (see CMD). Stripping the bundled npm out of
+# the image removes its own vendored dep tree (where Trivy keeps
+# flagging things like picomatch CVE-2026-33671 we can't override) and
+# reduces the image's attack surface by a small but free margin.
 RUN corepack enable && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 # Ensure pnpm installs devDeps (`tsx`, `drizzle-kit`) regardless of any
@@ -42,7 +42,15 @@ ENV BUILD_DATE=${BUILD_DATE}
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json tsconfig.base.json ./
 COPY packages ./packages
 
-RUN pnpm install --frozen-lockfile --prod=false
+# Drop the pnpm that corepack fetched for this install (in root's
+# cache) in the same layer: it vendors its own dep tree (tar, undici,
+# …) that Trivy flags and that we can't patch, and nothing needs it
+# once node_modules is on disk. The `pnpm` shim stays, so an operator's
+# `docker compose exec api pnpm …` still works (corepack fetches pnpm
+# on demand into the `node` user's cache); the documented admin
+# commands call node directly instead.
+RUN pnpm install --frozen-lockfile --prod=false \
+    && rm -rf /root/.cache/node/corepack
 
 # Fail-secure runtime default (audit 2026-06 passe 2, 3.12). The image
 # runs `tsx` at runtime, but devDeps are already on disk from the install
@@ -72,11 +80,16 @@ EXPOSE 3000
 # deterministic across restarts: if every migration is already applied the
 # migrate step is a no-op.
 #
-# `:docker` variants (not the plain `db:migrate` / `start`) — the regular
-# scripts pass `--env-file-if-exists=../../.env` for local dev convenience,
-# which in the container always misses and produces a noisy pair of
-# « ../../.env not found. Continuing without it. » lines (one from tsx,
-# one from the underlying Node) at every boot. The container gets its
-# env from compose, not a `.env` file, so we call the variants that
-# skip the flag entirely.
-CMD ["sh", "-c", "pnpm db:migrate:docker && pnpm start:docker"]
+# Equivalent to the api's `db:migrate:docker` / `start:docker` scripts
+# (keep them in step), called through node directly rather than `pnpm run`:
+# - no pnpm at boot: the build-time copy is gone (see the install step),
+#   and the `node` user's corepack cache is empty, so `pnpm` here would
+#   fetch pnpm from the npm registry on every fresh container.
+# - `exec` makes the server PID 1, so `docker stop`'s SIGTERM goes straight
+#   to its shutdown hook and the drain completes (« http server closed »,
+#   exit 0). Under `pnpm start:docker`, pnpm relayed the signal but exited
+#   (ELIFECYCLE, exit 1) as soon as the server got it, tearing the
+#   container down before the drain finished.
+# The env comes from compose, not a `.env` file, so neither command passes
+# `--env-file-if-exists` (it would only log « not found » at every boot).
+CMD ["sh", "-c", "node --import tsx/esm src/db/migrate.ts && exec node --import tsx/esm src/index.ts"]

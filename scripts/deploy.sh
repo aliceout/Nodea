@@ -185,7 +185,7 @@ done
 if [[ -n "${ADMIN_EMAIL:-}" && -n "${ADMIN_PASSWORD:-}" ]]; then
   log "running seed:admin"
   seed_rc=0
-  seed_out=$(docker compose exec -T api pnpm --filter @nodea/api seed:admin 2>&1) \
+  seed_out=$(docker compose exec -T api node --import tsx/esm src/seed.ts 2>&1) \
     || seed_rc=$?
   if [[ $seed_rc -eq 0 ]]; then
     log "seed:admin OK"
