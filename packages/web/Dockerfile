@@ -41,11 +41,12 @@ FROM nginx:alpine AS runtime
 
 # Patch the base-image OS packages the Docker-build Trivy gate flags HIGH
 # (docker-build.yml → severity HIGH,CRITICAL + ignore-unfixed). nginx:alpine
-# still ships vulnerable c-ares / expat, but the fixes are already in the
-# alpine repo, so a targeted upgrade clears the gate without suppressing
-# anything. Runs as root, before the USER switch below. Widen the package
-# list if the flagged set grows (or switch to a blanket `apk upgrade`).
-RUN apk add --no-cache --upgrade c-ares expat
+# lags behind the alpine repo's security fixes, so upgrade every OS package
+# at build time: the gate only fails on CVEs that have a fix, and those fixes
+# are exactly what this pulls in. Blanket on purpose: the targeted list
+# (c-ares, expat) kept growing (busybox, ssl_client, openssl, libxml2 in
+# 2026-12). Runs as root, before the USER switch below.
+RUN apk upgrade --no-cache
 
 COPY --from=builder /app/packages/web/dist /usr/share/nginx/html
 COPY packages/web/nginx.conf /etc/nginx/conf.d/default.conf

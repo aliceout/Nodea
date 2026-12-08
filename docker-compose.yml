@@ -19,7 +19,7 @@
 #   docker compose pull && docker compose up -d
 #
 # One-time admin seed (both flows):
-#   docker compose exec api pnpm --filter @nodea/api seed:admin
+#   docker compose exec api node --import tsx/esm src/seed.ts
 #
 # Postgres persistence: the data lives under `$DATA_DIR/postgres/` as a
 # bind mount (default in dev: `./data/postgres/`, gitignored ; in prod:
@@ -145,9 +145,9 @@ services:
       SMTP_PASS: ${SMTP_PASS:-}
       SMTP_SECURE: ${SMTP_SECURE:-false}
       SMTP_FROM: ${SMTP_FROM:-nodea@localhost.invalid}
-      # Seed admin — only consumed by `pnpm --filter @nodea/api seed:admin`
+      # Seed admin — only consumed by the admin seed (`src/seed.ts`)
       # invoked post-deploy. The service itself ignores them at runtime.
-      # Present here so `docker compose exec api seed:admin` sees them
+      # Present here so `docker compose exec api … src/seed.ts` sees them
       # in `process.env` — docker-compose does NOT forward values from
       # the root `.env` into containers unless they're listed on the
       # service (that file is only read for `${VAR}` substitutions).

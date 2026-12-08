@@ -70,7 +70,7 @@ Crée ton compte admin :
 
 ```bash
 docker compose exec api sh -c \
-  'ADMIN_EMAIL=toi@example.com ADMIN_PASSWORD=change-moi pnpm seed:admin'
+  'ADMIN_EMAIL=toi@example.com ADMIN_PASSWORD=change-moi node --import tsx/esm src/seed.ts'
 ```
 
 ## Variables d'environnement importantes
