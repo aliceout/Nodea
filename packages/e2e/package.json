@@ -15,11 +15,11 @@
     "@nodea/shared": "workspace:*",
     "@serenity-kit/opaque": "1.1.0",
     "otplib": "13.6.0",
-    "postgres": "4.2.0"
+    "postgres": "4.3.0"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2",
-    "@types/node": "24.19.4",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
     "typescript": "6.0.3"
   }
 }
