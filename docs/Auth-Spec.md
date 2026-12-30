@@ -831,11 +831,11 @@ in cleartext (shown only once).
   (`routes/passkey-helpers.ts`), to both
   `generateRegistrationOptions` and `verifyRegistrationResponse`.
   Never rely on the library default: `@simplewebauthn/server` 14
-  prepends ML-DSA-44 to it on PQC-capable runtimes (Node 24), and
-  adopting a new signature algorithm is a §13 decision, not a side
-  effect of a dependency bump. EdDSA sits first — it is the
-  library's own ordering, and Ed25519's deterministic signatures
-  avoid ECDSA's nonce-reuse failure mode, so an authenticator that
+  prepends ML-DSA-44 to it on PQC-capable runtimes (Node 24) and,
+  since 14.2, ES384 ahead of EdDSA; adopting a new signature
+  algorithm is a §13 decision, not a side effect of a dependency
+  bump. EdDSA sits first — Ed25519's deterministic signatures avoid
+  ECDSA's nonce-reuse failure mode, so an authenticator that
   supports it should use it. Authenticators that don't fall back to
   ES256, which every FIDO2 authenticator implements.
 - PRF extension enabled: `extensions: { prf: { eval: { first:

@@ -36,15 +36,15 @@ Cette section liste explicitement contre quoi Nodea protège — et contre quoi 
 | Usage | Algo | Paramètres exacts | Source |
 |---|---|---|---|
 | Password proof + key export | OPAQUE-3DH | suite OPAQUE-3DH-RISTRETTO255-SHA512-Argon2id ; Argon2 m=64 MiB, t=3, p=4 | RFC 9497, librairie `@serenity-kit/opaque` 1.1.0 (Rust + WASM, audit Cure53) |
-| Passkey | WebAuthn level 2 | `userVerification: 'required'`, attestation `'none'`, extension PRF, algos ES256 (-7) + RS256 (-257) | WebAuthn L2, librairie `@simplewebauthn` 13.3.0 |
+| Passkey | WebAuthn level 2 | `userVerification: 'required'`, attestation `'none'`, extension PRF, algos EdDSA (-8), ES256 (-7), RS256 (-257), par ordre de préférence | WebAuthn L2, librairie `@simplewebauthn` (server 14.2.1, browser 14.2.0) |
 | Wrapping key derivation | HKDF-SHA-256 | labels figés ci-dessous | RFC 5869, WebCrypto |
 | Symmetric encryption | AES-256-GCM | clé 256 bits, IV 96 bits aléatoire par chiffrement, tag 128 bits | NIST SP 800-38D, WebCrypto |
 | Integrity (guards) | HMAC-SHA-256 | sub-key dérivée par HKDF label `nodea:hmac` | RFC 2104, WebCrypto |
 | Anti-enum recover-KEK | HMAC-SHA-256 | dérive un `userId` UUID v4 déterministe sous `COOKIE_SECRET`, label `nodea:recover-enum-shield`, pour les emails inconnus à `/auth/recover-kek/start` | RFC 2104 ; ajouté audit v2.8.0 |
-| TOTP | HOTP-SHA1 / RFC 6238 | digits=6, period=30 s, secret 20 bytes random, ±1 fenêtre de skew | RFC 6238, librairie `otplib` 13.4.0 |
+| TOTP | HOTP-SHA1 / RFC 6238 | digits=6, period=30 s, secret 20 bytes random, ±1 fenêtre de skew | RFC 6238, librairie `otplib` 13.6.0 |
 | Backup codes TOTP | random 130 bits | hash SHA-256 stocké, format `XXXX-XXXX-XXXX-XXXX-XXXX-XXXX` (base32) | — |
-| Recovery code KEK | BIP39 12 mots | 128 bits d'entropie + 4 bits checksum, wordlist anglaise | BIP-0039, librairie `@scure/bip39` 2.2.0 |
-| Backup chiffré portable | `age` (passphrase) — scrypt + ChaCha20-Poly1305 | scrypt logN=18 ; ChaCha20-Poly1305 clé 256 bits ; phrase BIP39 12 mots **dérivée de la main key** (versionnée, rotatable) ; confirmée par un quiz de transcription | format `age`, librairie `age-encryption` 0.3.0 (Filippo Valsorda) — cf. ADR-0016 |
+| Recovery code KEK | BIP39 12 mots | 128 bits d'entropie + 4 bits checksum, wordlist anglaise | BIP-0039, librairie `@scure/bip39` 2.5.0 |
+| Backup chiffré portable | `age` (passphrase) — scrypt + ChaCha20-Poly1305 | scrypt logN=18 ; ChaCha20-Poly1305 clé 256 bits ; phrase BIP39 12 mots **dérivée de la main key** (versionnée, rotatable) ; confirmée par un quiz de transcription | format `age`, librairie `age-encryption` 0.4.0 (Filippo Valsorda) — cf. ADR-0016 |
 | Random | `crypto.getRandomValues` (browser) / `crypto.randomBytes` (node) | jamais `Math.random` | — |
 
 ### Pourquoi ces choix
