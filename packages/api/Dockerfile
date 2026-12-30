@@ -7,6 +7,12 @@
 # -----------------------------------------------------------------------------
 FROM node:24-alpine
 
+# Patch the base-image OS packages the Docker-build Trivy gate flags HIGH
+# (e.g. busybox CVE-2026-124747): node:24-alpine lags behind the alpine
+# repo's security fixes. Same blanket upgrade as packages/web/Dockerfile.
+# Runs as root, before the USER switch below.
+RUN apk upgrade --no-cache
+
 WORKDIR /app
 
 # pnpm (via corepack) installs the workspace at build time; neither npm
